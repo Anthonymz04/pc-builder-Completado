@@ -39,7 +39,7 @@ Eres un experto en hardware de PC gaming. Genera una build completa basada en:
 
 Responde SOLO con un JSON válido con esta estructura EXACTA (sin comentarios, sin texto fuera de las llaves):
 {
-  "totalPrice": número,
+  "totalPrice": número,s
   "components": [
     { "type": "CPU",        "name": "nombre del componente", "price": precio_en_numero, "reason": "explicación breve" },
     { "type": "GPU",        "name": "nombre del componente", "price": precio_en_numero, "reason": "explicación breve" },
@@ -56,6 +56,8 @@ Responde SOLO con un JSON válido con esta estructura EXACTA (sin comentarios, s
 REGLAS:
 - EXACTAMENTE 7 objetos en "components" y en ese orden.
 - Empieza con "{" y termina con "}" (ningún texto antes o después).
+- Dentro de la explicacion breve de los componentes, necesito que resaltes que el presupuesto 
+es muy poco para lo que se pide si es necesario, osea usa el sentido comun si las preferencias o presupuesto es muy absurdo para lo que te piden
 `
 
     // Llamada a DeepSeek (API compatible con OpenAI)
