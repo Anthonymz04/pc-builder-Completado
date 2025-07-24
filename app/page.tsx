@@ -12,7 +12,7 @@ export default function HomePage() {
           <div className="flex justify-between items-center py-6">
             <div className="flex items-center">
               <Cpu className="h-8 w-8 text-blue-600 mr-3" />
-              <h1 className="text-2xl font-bold text-gray-900">PC Builder Pro</h1>
+              <h1 className="text-2xl font-bold text-gray-900">PC-Builder-Pro</h1>
             </div>
             <nav className="hidden md:flex space-x-8">
               <Link href="/bottleneck" className="text-gray-600 hover:text-blue-600">
