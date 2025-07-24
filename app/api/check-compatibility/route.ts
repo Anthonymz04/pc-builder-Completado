@@ -1,194 +1,161 @@
-import { type NextRequest, NextResponse } from "next/server"
-import { createClient } from "@/utils/supabase/server"
+// app/api/check-compatibility/route.ts
+import { NextRequest, NextResponse } from 'next/server'
+import { serverSupabase } from '@/utils/supabase/server'
 
 export async function POST(request: NextRequest) {
   try {
     const components = await request.json()
-    const supabase = createClient()
+    const supabase = serverSupabase
 
-    // Mock compatibility check logic
-    // In production, this would query your Supabase database
     const issues: string[] = []
     const warnings: string[] = []
     const recommendations: string[] = []
+    const aiSuggestions: Record<string, string> = {}
+    let aiCandidates: { id: number; name: string }[] = []
 
-    // Check CPU and Motherboard socket compatibility
+    // 0. Leer nombre y socket del CPU y nombre de la motherboard actual
+    let cpuName: string | null = null
+    let cpuSocket: string | null = null
+    let mbName: string | null = null
+
+    if (components.cpu) {
+      const { data: cpuRec } = await supabase
+        .from('cpus')
+        .select('name,socket')
+        .eq('id', Number(components.cpu))
+        .single()
+      cpuName = cpuRec?.name ?? null
+      cpuSocket = cpuRec?.socket ?? null
+    }
+    if (components.motherboard) {
+      const { data: mbRec } = await supabase
+        .from('motherboards')
+        .select('name')
+        .eq('id', Number(components.motherboard))
+        .single()
+      mbName = mbRec?.name ?? null
+    }
+
+    // 1. Verificar con función RPC
     if (components.cpu && components.motherboard) {
-      const cpuSocket = getCpuSocket(components.cpu)
-      const motherboardSocket = getMotherboardSocket(components.motherboard)
+      const { data: rpcData, error: rpcErr } = await supabase
+        .rpc('check_build_compatibility', {
+          p_cpu_id: Number(components.cpu),
+          p_motherboard_id: Number(components.motherboard),
+          p_ram_id: components.ram ? Number(components.ram) : null,
+          p_gpu_id: components.gpu ? Number(components.gpu) : null,
+          p_case_id: components.case ? Number(components.case) : null,
+          p_psu_id: components.psu ? Number(components.psu) : null,
+        })
+        .single()
 
-      if (cpuSocket !== motherboardSocket) {
-        issues.push(`El CPU (${cpuSocket}) no es compatible con la motherboard (${motherboardSocket})`)
+      if (rpcErr) {
+        console.error('RPC error:', rpcErr)
+      } else if (rpcData) {
+        const compat = rpcData as {
+          isCompatible: boolean
+          issues: string[]
+          warnings: string[]
+        }
+        // Traducir issue de socket a un texto legible
+        compat.issues.forEach((issue) => {
+          if (
+            cpuName &&
+            mbName &&
+            cpuSocket &&
+            issue.includes('CPU socket')
+          ) {
+            issues.push(
+              `El procesador ${cpuName} (socket ${cpuSocket}) no encaja en la motherboard ${mbName}.`
+            )
+          } else {
+            issues.push(issue)
+          }
+        })
+        compat.warnings.forEach((w) => warnings.push(w))
       }
     }
 
-    // Check RAM compatibility
-    if (components.ram && components.motherboard) {
-      const ramType = getRamType(components.ram)
-      const motherboardRamType = getMotherboardRamType(components.motherboard)
-
-      if (ramType !== motherboardRamType) {
-        issues.push(`La RAM ${ramType} no es compatible con la motherboard que soporta ${motherboardRamType}`)
-      }
-    }
-
-    // Check PSU wattage
-    if (components.psu && components.gpu) {
-      const psuWattage = getPsuWattage(components.psu)
-      const estimatedConsumption = calculatePowerConsumption(components)
-
-      if (psuWattage < estimatedConsumption * 1.2) {
-        warnings.push(
-          `La fuente de ${psuWattage}W podría ser insuficiente. Se recomienda al menos ${Math.ceil(estimatedConsumption * 1.2)}W`,
-        )
-      }
-    }
-
-    // Check GPU clearance
-    if (components.gpu && components.case) {
-      const gpuLength = getGpuLength(components.gpu)
-      const caseGpuClearance = getCaseGpuClearance(components.case)
-
-      if (gpuLength > caseGpuClearance) {
-        issues.push(`La GPU (${gpuLength}mm) no cabe en el gabinete (máximo ${caseGpuClearance}mm)`)
-      }
-    }
-
-    // Add general recommendations
+    // 2. Recomendaciones genéricas
     if (components.cpu && components.gpu) {
-      const bottleneck = calculateBottleneck(components.cpu, components.gpu)
-      if (bottleneck > 15) {
-        recommendations.push(`Considera balancear mejor CPU y GPU para evitar cuello de botella del ${bottleneck}%`)
+      recommendations.push(
+        'Considera balancear CPU y GPU para evitar cuellos de botella'
+      )
+    }
+    if (!components.storage || !components.storage.includes('SSD')) {
+      recommendations.push(
+        'Incluye un SSD para mejorar tiempos de arranque y carga de aplicaciones'
+      )
+    }
+
+    // 3. Sugerencia IA sólo si detectamos incompatibilidad de socket
+    const cpuMbIssue = issues.find((i) =>
+      i.startsWith('El procesador')
+    )
+    if (
+      cpuMbIssue &&
+      process.env.DEEPSEEK_API_KEY &&
+      process.env.DEEPSEEK_MODEL &&
+      cpuSocket
+    ) {
+      // 3.1 obtener las motherboards compatibles de la DB
+      const { data: mbs } = await supabase
+        .from('motherboards')
+        .select('id,name')
+        .eq('socket', cpuSocket)
+        .limit(10)
+
+      aiCandidates = mbs || []
+      const options = aiCandidates.map((m) => m.name).join(', ')
+
+      // 3.2 llamar a DeepSeek
+      const res = await fetch(
+        'https://api.deepseek.com/v1/chat/completions',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
+          },
+          body: JSON.stringify({
+            model: process.env.DEEPSEEK_MODEL,
+            messages: [
+              {
+                role: 'system',
+                content:
+                  'Eres un asistente experto en hardware de PC. Responde en un solo párrafo claro y conciso, sin negritas ni viñetas, explica el problema y sugiere una de estas motherboards.',
+              },
+              {
+                role: 'user',
+                content: `Detecté que el CPU ${cpuName} usa socket ${cpuSocket} y no encaja. Opciones disponibles: ${options}. ¿Cuál eliges y por qué?`,
+              },
+            ],
+          }),
+        }
+      )
+
+      if (res.ok) {
+        const js = await res.json()
+        const suggestion = js.choices?.[0]?.message?.content?.trim()
+        if (suggestion) {
+          aiSuggestions.motherboard = suggestion
+        }
+      } else {
+        console.error('DeepSeek error:', await res.text())
       }
     }
 
-    if (!components.storage || !components.storage.includes("SSD")) {
-      recommendations.push("Se recomienda incluir un SSD para mejor rendimiento del sistema")
-    }
-
-    const result = {
+    // 4. Devolver todo junto
+    return NextResponse.json({
       isCompatible: issues.length === 0,
       issues,
       warnings,
       recommendations,
-    }
-
-    return NextResponse.json(result)
-  } catch (error) {
-    console.error("Error checking compatibility:", error)
-    return NextResponse.json({ error: "Error al verificar compatibilidad" }, { status: 500 })
+      aiSuggestions,
+      aiCandidates, // lista de motherboards del DB
+    })
+  } catch (e: any) {
+    console.error('Error checking compatibility:', e)
+    return NextResponse.json({ error: e.message }, { status: 500 })
   }
-}
-
-// Helper functions for compatibility checking
-function getCpuSocket(cpu: string): string {
-  if (cpu.includes("Intel")) {
-    if (cpu.includes("12") || cpu.includes("13")) return "LGA1700"
-    if (cpu.includes("10") || cpu.includes("11")) return "LGA1200"
-  }
-  if (cpu.includes("AMD")) {
-    if (cpu.includes("7000")) return "AM5"
-    if (cpu.includes("5000") || cpu.includes("3000")) return "AM4"
-  }
-  return "Unknown"
-}
-
-function getMotherboardSocket(motherboard: string): string {
-  if (motherboard.includes("B550") || motherboard.includes("X570") || motherboard.includes("A520")) return "AM4"
-  if (motherboard.includes("B650") || motherboard.includes("X670")) return "AM5"
-  if (motherboard.includes("B660") || motherboard.includes("Z690") || motherboard.includes("H610")) return "LGA1700"
-  if (motherboard.includes("B460") || motherboard.includes("Z490")) return "LGA1200"
-  return "Unknown"
-}
-
-function getRamType(ram: string): string {
-  if (ram.includes("DDR5")) return "DDR5"
-  if (ram.includes("DDR4")) return "DDR4"
-  return "Unknown"
-}
-
-function getMotherboardRamType(motherboard: string): string {
-  if (motherboard.includes("B650") || motherboard.includes("X670") || motherboard.includes("Z690")) return "DDR5"
-  return "DDR4"
-}
-
-function getPsuWattage(psu: string): number {
-  const match = psu.match(/(\d+)W/)
-  return match ? Number.parseInt(match[1]) : 500
-}
-
-function calculatePowerConsumption(components: any): number {
-  let total = 100 // Base system consumption
-
-  // CPU consumption estimates
-  if (components.cpu) {
-    if (components.cpu.includes("i9") || components.cpu.includes("7900X")) total += 125
-    else if (components.cpu.includes("i7") || components.cpu.includes("7700X")) total += 100
-    else if (components.cpu.includes("i5") || components.cpu.includes("5600X")) total += 75
-  }
-
-  // GPU consumption estimates
-  if (components.gpu) {
-    if (components.gpu.includes("4090")) total += 450
-    else if (components.gpu.includes("4080")) total += 320
-    else if (components.gpu.includes("4070")) total += 200
-    else if (components.gpu.includes("3080")) total += 320
-    else if (components.gpu.includes("3070")) total += 220
-    else if (components.gpu.includes("3060")) total += 170
-  }
-
-  return total
-}
-
-function getGpuLength(gpu: string): number {
-  // Mock GPU lengths in mm
-  if (gpu.includes("4090")) return 336
-  if (gpu.includes("4080")) return 310
-  if (gpu.includes("4070")) return 285
-  if (gpu.includes("3080")) return 320
-  if (gpu.includes("3070")) return 285
-  if (gpu.includes("3060")) return 242
-  return 250 // Default
-}
-
-function getCaseGpuClearance(caseModel: string): number {
-  // Mock case GPU clearances in mm
-  if (caseModel.includes("H510")) return 381
-  if (caseModel.includes("4000D")) return 360
-  if (caseModel.includes("Meshify C")) return 315
-  if (caseModel.includes("O11 Dynamic")) return 420
-  return 320 // Default
-}
-
-function calculateBottleneck(cpu: string, gpu: string): number {
-  // Simplified bottleneck calculation
-  const cpuScore = getCpuScore(cpu)
-  const gpuScore = getGpuScore(gpu)
-
-  const difference = Math.abs(cpuScore - gpuScore)
-  return Math.min((difference / Math.max(cpuScore, gpuScore)) * 100, 100)
-}
-
-function getCpuScore(cpu: string): number {
-  if (cpu.includes("i9-13900K")) return 125
-  if (cpu.includes("i7-13700K")) return 110
-  if (cpu.includes("i5-13600K")) return 95
-  if (cpu.includes("i5-12400F")) return 85
-  if (cpu.includes("7900X")) return 120
-  if (cpu.includes("7700X")) return 108
-  if (cpu.includes("5800X3D")) return 105
-  if (cpu.includes("5600X")) return 88
-  return 80
-}
-
-function getGpuScore(gpu: string): number {
-  if (gpu.includes("RTX 4090")) return 130
-  if (gpu.includes("RTX 4080")) return 115
-  if (gpu.includes("RTX 4070")) return 95
-  if (gpu.includes("RTX 3080")) return 105
-  if (gpu.includes("RTX 3070")) return 90
-  if (gpu.includes("RTX 3060")) return 70
-  if (gpu.includes("RX 7800 XT")) return 100
-  if (gpu.includes("RX 7700 XT")) return 92
-  return 75
 }
