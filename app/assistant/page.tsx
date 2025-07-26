@@ -1,93 +1,176 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
-import { Zap, ArrowLeft, Loader2, ExternalLink, Cpu, Monitor, HardDrive, Power } from "lucide-react"
-import Link from "next/link"
+import { useState } from "react";
+import { jsPDF } from "jspdf";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import {
+  Zap,
+  ArrowLeft,
+  Loader2,
+  ExternalLink,
+  Cpu,
+  Monitor,
+  HardDrive,
+  Power,
+  Printer,
+} from "lucide-react";
+import Link from "next/link";
 
 interface BuildComponent {
-  type: string
-  name: string
-  price: number
-  reason: string
-  ebayLink?: string
+  type: string;
+  name: string;
+  price: number;
+  reason: string;
+  ebayLink?: string;
 }
 
 interface GeneratedBuild {
-  totalPrice: number
-  components: BuildComponent[]
-  explanation: string
-  performanceNotes: string
+  totalPrice: number;
+  components: BuildComponent[];
+  explanation: string;
+  performanceNotes: string;
 }
 
 export default function AIAssistant() {
-  const [budget, setBudget] = useState("")
-  const [usage, setUsage] = useState("")
-  const [preferences, setPreferences] = useState("")
-  const [isLoading, setIsLoading] = useState(false)
-  const [generatedBuild, setGeneratedBuild] = useState<GeneratedBuild | null>(null)
-  const [error, setError] = useState("")
+  const [budget, setBudget] = useState("");
+  const [usage, setUsage] = useState("");
+  const [preferences, setPreferences] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [generatedBuild, setGeneratedBuild] =
+    useState<GeneratedBuild | null>(null);
+  const [error, setError] = useState("");
 
   const handleGenerateBuild = async () => {
     if (!budget || !usage) {
-      setError("Por favor completa el presupuesto y el uso principal")
-      return
+      setError("Por favor completa el presupuesto y el uso principal");
+      return;
     }
-    setIsLoading(true)
-    setError("")
+    setIsLoading(true);
+    setError("");
 
     try {
       const response = await fetch("/api/generate-build", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ budget: parseFloat(budget), usage, preferences }),
-      })
+        body: JSON.stringify({
+          budget: parseFloat(budget),
+          usage,
+          preferences,
+        }),
+      });
 
-      const text = await response.text()
-      let data: any
+      const text = await response.text();
+      let data: any;
       try {
-        data = JSON.parse(text)
+        data = JSON.parse(text);
       } catch {
-        console.error("Respuesta no es JSON válido:", text)
-        throw new Error(`Build devuelta malformada (status ${response.status})`)
+        console.error("Respuesta no es JSON válido:", text);
+        throw new Error(
+          `Build devuelta malformada (status ${response.status})`
+        );
       }
 
       if (!response.ok) {
-        console.error("Error en /api/generate-build:", { status: response.status, body: data })
-        throw new Error(data.error || `Error al generar la build (status ${response.status})`)
+        console.error("Error en /api/generate-build:", {
+          status: response.status,
+          body: data,
+        });
+        throw new Error(
+          data.error || `Error al generar la build (status ${response.status})`
+        );
       }
 
-      setGeneratedBuild(data)
+      setGeneratedBuild(data);
     } catch (err: any) {
-      console.error("handleGenerateBuild fallo:", err)
-      setError(err.message || "Error al generar la build. Por favor intenta nuevamente.")
+      console.error("handleGenerateBuild fallo:", err);
+      setError(
+        err.message || "Error al generar la build. Por favor intenta nuevamente."
+      );
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
+
+  const handleDownloadPdf = () => {
+    if (!generatedBuild) return;
+    const doc = new jsPDF({ unit: "pt", format: "letter" });
+    let y = 40;
+
+    doc.setFontSize(18);
+    doc.text("Build de PC Gaming", 40, y);
+    doc.setFontSize(12);
+    y += 30;
+    doc.text(
+      `Presupuesto: $${generatedBuild.totalPrice.toLocaleString()}`,
+      40,
+      y
+    );
+    y += 20;
+
+    generatedBuild.components.forEach((comp, idx) => {
+      doc.text(`${idx + 1}. ${comp.type}: ${comp.name}`, 40, y);
+      y += 16;
+      doc.text(`   Precio: $${comp.price}`, 60, y);
+      y += 16;
+      doc.text(`   Razón: ${comp.reason}`, 60, y);
+      y += 16;
+      if (comp.ebayLink) {
+        doc.text(`   Ver en eBay: ${comp.ebayLink}`, 60, y);
+        y += 20;
+      }
+      if (y > 700) {
+        doc.addPage();
+        y = 40;
+      }
+    });
+
+    doc.addPage();
+    y = 40;
+    doc.text("Explicación de la Build:", 40, y);
+    y += 16;
+    doc.text(generatedBuild.explanation, 40, y, { maxWidth: 500 });
+    y += 40;
+    doc.text("Notas de Rendimiento:", 40, y);
+    y += 16;
+    doc.text(generatedBuild.performanceNotes, 40, y, { maxWidth: 500 });
+
+    doc.save("build.pdf");
+  };
 
   const getComponentIcon = (type: string) => {
     switch (type.toLowerCase()) {
       case "cpu":
-        return <Cpu className="h-4 w-4" />
+        return <Cpu className="h-4 w-4" />;
       case "gpu":
-        return <Monitor className="h-4 w-4" />
+        return <Monitor className="h-4 w-4" />;
       case "storage":
-        return <HardDrive className="h-4 w-4" />
+        return <HardDrive className="h-4 w-4" />;
       case "psu":
-        return <Power className="h-4 w-4" />
+        return <Power className="h-4 w-4" />;
       default:
-        return <Zap className="h-4 w-4" />
+        return <Zap className="h-4 w-4" />;
     }
-  }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-100">
@@ -210,7 +293,9 @@ export default function AIAssistant() {
                           <span className="font-semibold">{component.type}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-green-600">${component.price}</span>
+                          <span className="font-bold text-green-600">
+                            ${component.price}
+                          </span>
                           {component.ebayLink && (
                             <Button asChild size="sm" variant="outline">
                               <Link href={component.ebayLink} target="_blank">
@@ -226,26 +311,13 @@ export default function AIAssistant() {
                   ))}
                 </div>
 
-                <Separator />
-
-                <div>
-                  <h4 className="font-semibold mb-2">Explicación de la Build</h4>
-                  <p className="text-sm text-gray-600 mb-3">{generatedBuild.explanation}</p>
-                </div>
-
-                <div>
-                  <h4 className="font-semibold mb-2">Notas de Rendimiento</h4>
-                  <p className="text-sm text-gray-600">{generatedBuild.performanceNotes}</p>
-                </div>
-
-                <div className="flex gap-2 pt-4">
-                  <Button asChild variant="outline" className="flex-1 bg-transparent">
-                    <Link href="/compatibility">Verificar Compatibilidad</Link>
-                  </Button>
-                  <Button asChild className="flex-1">
-                    <Link href="/prices">Buscar Mejores Precios</Link>
-                  </Button>
-                </div>
+                <Button onClick={handleDownloadPdf} className="mt-4 w-full">
+                  <Printer className="mr-2 h-4 w-4" />
+                  Descargar PDF
+                </Button>
+                <Button asChild className="mt-2 w-full">
+                  <Link href="/prices">Buscar Mejores Precios</Link>
+                </Button>
               </CardContent>
             </Card>
           )}
@@ -270,7 +342,7 @@ export default function AIAssistant() {
               <div className="text-center">
                 <div className="bg-green-100 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
                   <span className="text-green-600 font-bold">2</span>
-                </div>
+                </div>  
                 <h4 className="font-semibold mb-2">Optimización Automática</h4>
                 <p className="text-sm text-gray-600">
                   Selecciona los componentes más equilibrados y compatibles dentro de tu presupuesto.
@@ -290,5 +362,5 @@ export default function AIAssistant() {
         </Card>
       </div>
     </div>
-  )
-}
+);
+}{}
