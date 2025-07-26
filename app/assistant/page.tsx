@@ -14,9 +14,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
+  SelectTrigger,
   SelectContent,
   SelectItem,
-  SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -41,7 +41,7 @@ interface BuildComponent {
   name: string;
   price: number;
   reason: string;
-  ebayLink?: string;
+  amazonLink?: string;
 }
 
 interface GeneratedBuild {
@@ -134,8 +134,8 @@ export default function AIAssistant() {
       y += 16;
       doc.text(`   Razón: ${comp.reason}`, 60, y);
       y += 16;
-      if (comp.ebayLink) {
-        doc.text(`   Ver en eBay: ${comp.ebayLink}`, 60, y);
+      if (comp.amazonLink) {
+        doc.text(`   Ver en Amazon: ${comp.amazonLink}`, 60, y);
         y += 20;
       }
       if (y > 700) {
@@ -192,7 +192,8 @@ export default function AIAssistant() {
               Asistente IA para PC Gaming
             </CardTitle>
             <CardDescription className="text-lg">
-              Ingresa tu presupuesto y preferencias, y nuestra IA generará la build perfecta para ti
+              Ingresa tu presupuesto y preferencias, y nuestra IA generará la
+              build perfecta para ti
             </CardDescription>
           </CardHeader>
         </Card>
@@ -203,7 +204,8 @@ export default function AIAssistant() {
             <CardHeader>
               <CardTitle>Configuración de tu Build</CardTitle>
               <CardDescription>
-                Completa la información para generar recomendaciones personalizadas
+                Completa la información para generar recomendaciones
+                personalizadas
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -229,7 +231,9 @@ export default function AIAssistant() {
                     <SelectItem value="gaming-1440p">Gaming 1440p</SelectItem>
                     <SelectItem value="gaming-4k">Gaming 4K</SelectItem>
                     <SelectItem value="streaming">Gaming + Streaming</SelectItem>
-                    <SelectItem value="content-creation">Creación de Contenido</SelectItem>
+                    <SelectItem value="content-creation">
+                      Creación de Contenido
+                    </SelectItem>
                     <SelectItem value="workstation">Estación de Trabajo</SelectItem>
                     <SelectItem value="budget-gaming">Gaming Económico</SelectItem>
                   </SelectContent>
@@ -237,7 +241,9 @@ export default function AIAssistant() {
               </div>
 
               <div>
-                <Label htmlFor="preferences">Preferencias Adicionales (Opcional)</Label>
+                <Label htmlFor="preferences">
+                  Preferencias Adicionales (Opcional)
+                </Label>
                 <Textarea
                   id="preferences"
                   placeholder="Ej: Prefiero AMD, necesito WiFi, quiero RGB, etc."
@@ -260,7 +266,8 @@ export default function AIAssistant() {
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generando Build...
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generando
+                    Build...
                   </>
                 ) : (
                   <>
@@ -281,7 +288,9 @@ export default function AIAssistant() {
                     ${generatedBuild.totalPrice.toLocaleString()}
                   </Badge>
                 </CardTitle>
-                <CardDescription>Configuración optimizada por IA para tus necesidades</CardDescription>
+                <CardDescription>
+                  Configuración optimizada por IA para tus necesidades
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-3">
@@ -290,28 +299,40 @@ export default function AIAssistant() {
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
                           {getComponentIcon(component.type)}
-                          <span className="font-semibold">{component.type}</span>
+                          <span className="font-semibold">
+                            {component.type}
+                          </span>
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-green-600">
                             ${component.price}
                           </span>
-                          {component.ebayLink && (
+                          {component.amazonLink && (
                             <Button asChild size="sm" variant="outline">
-                              <Link href={component.ebayLink} target="_blank">
+                              <Link
+                                href={component.amazonLink}
+                                target="_blank"
+                              >
                                 <ExternalLink className="h-3 w-3" />
                               </Link>
                             </Button>
                           )}
                         </div>
                       </div>
-                      <p className="font-medium text-sm mb-1">{component.name}</p>
-                      <p className="text-xs text-gray-600">{component.reason}</p>
+                      <p className="font-medium text-sm mb-1">
+                        {component.name}
+                      </p>
+                      <p className="text-xs text-gray-600">
+                        {component.reason}
+                      </p>
                     </div>
                   ))}
                 </div>
 
-                <Button onClick={handleDownloadPdf} className="mt-4 w-full">
+                <Button
+                  onClick={handleDownloadPdf}
+                  className="mt-4 w-full"
+                >
                   <Printer className="mr-2 h-4 w-4" />
                   Descargar PDF
                 </Button>
@@ -336,16 +357,18 @@ export default function AIAssistant() {
                 </div>
                 <h4 className="font-semibold mb-2">Análisis Inteligente</h4>
                 <p className="text-sm text-gray-600">
-                  Nuestra IA analiza tu presupuesto, uso y preferencias para entender tus necesidades exactas.
+                  Nuestra IA analiza tu presupuesto, uso y preferencias para
+                  entender tus necesidades exactas.
                 </p>
               </div>
               <div className="text-center">
                 <div className="bg-green-100 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
                   <span className="text-green-600 font-bold">2</span>
-                </div>  
+                </div>
                 <h4 className="font-semibold mb-2">Optimización Automática</h4>
                 <p className="text-sm text-gray-600">
-                  Selecciona los componentes más equilibrados y compatibles dentro de tu presupuesto.
+                  Selecciona los componentes más equilibrados y compatibles
+                  dentro de tu presupuesto.
                 </p>
               </div>
               <div className="text-center">
@@ -354,7 +377,8 @@ export default function AIAssistant() {
                 </div>
                 <h4 className="font-semibold mb-2">Precios Actualizados</h4>
                 <p className="text-sm text-gray-600">
-                  Obtiene precios en tiempo real y enlaces directos para comprar cada componente.
+                  Obtiene precios en tiempo real y enlaces directos para comprar
+                  cada componente.
                 </p>
               </div>
             </div>
@@ -362,5 +386,5 @@ export default function AIAssistant() {
         </Card>
       </div>
     </div>
-);
-}{}
+  );
+}

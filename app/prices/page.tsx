@@ -1,44 +1,55 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
-import { Search, ArrowLeft, ExternalLink, Loader2 } from "lucide-react"
-import Link from "next/link"
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import {
+  Search,
+  ArrowLeft,
+  ExternalLink,
+  Loader2,
+} from "lucide-react";
+import Link from "next/link";
 
 interface PriceResult {
-  title: string
-  price: string
-  condition: string
-  shipping: string
-  location: string
-  url: string
-  imageUrl?: string
+  title: string;
+  price: string;
+  condition: string;
+  shipping: string;
+  location: string;
+  url: string;
+  imageUrl?: string;
   seller: {
-    name: string
-    rating: number
-    feedbackCount: number
-  }
+    name: string;
+    rating: number;
+    feedbackCount: number;
+  };
 }
 
 export default function PriceSearch() {
-  const [searchQuery, setSearchQuery] = useState("")
-  const [isLoading, setIsLoading] = useState(false)
-  const [results, setResults] = useState<PriceResult[]>([])
-  const [error, setError] = useState("")
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [results, setResults] = useState<PriceResult[]>([]);
+  const [error, setError] = useState("");
 
   const handleSearch = async () => {
     if (!searchQuery.trim()) {
-      setError("Por favor ingresa un término de búsqueda")
-      return
+      setError("Por favor ingresa un término de búsqueda");
+      return;
     }
 
-    setIsLoading(true)
-    setError("")
-    setResults([])
+    setIsLoading(true);
+    setError("");
+    setResults([]);
 
     try {
       const response = await fetch("/api/ebay-search", {
@@ -47,21 +58,21 @@ export default function PriceSearch() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ query: searchQuery }),
-      })
+      });
 
       if (!response.ok) {
-        throw new Error("Error en la búsqueda")
+        throw new Error("Error en la búsqueda");
       }
 
-      const data = await response.json()
-      setResults(data.results || [])
+      const data = await response.json();
+      setResults(data.results || []);
     } catch (err) {
-      setError("Error al buscar precios. Por favor intenta nuevamente.")
-      console.error(err)
+      console.error(err);
+      setError("Error al buscar precios. Por favor intenta nuevamente.");
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   const popularSearches = [
     "RTX 4070",
@@ -72,11 +83,11 @@ export default function PriceSearch() {
     "Samsung 980 PRO 1TB",
     "ASUS ROG STRIX B550-F",
     "Corsair Vengeance LPX 16GB",
-  ]
+  ];
 
   const handlePopularSearch = (query: string) => {
-    setSearchQuery(query)
-  }
+    setSearchQuery(query);
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 to-red-100">
@@ -112,22 +123,41 @@ export default function PriceSearch() {
                 placeholder="Ej: RTX 4070, Intel i5-13600K, Samsung SSD..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyPress={(e) => e.key === "Enter" && handleSearch()}
+                onKeyPress={(e) =>
+                  e.key === "Enter" && handleSearch()
+                }
                 className="flex-1"
               />
-              <Button onClick={handleSearch} disabled={isLoading} className="bg-orange-600 hover:bg-orange-700">
-                {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+              <Button
+                onClick={handleSearch}
+                disabled={isLoading}
+                className="bg-orange-600 hover:bg-orange-700"
+              >
+                {isLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Search className="h-4 w-4" />
+                )}
               </Button>
             </div>
 
-            {error && <div className="text-red-600 text-sm">{error}</div>}
+            {error && (
+              <div className="text-red-600 text-sm">{error}</div>
+            )}
 
             <div>
-              <p className="text-sm text-gray-600 mb-2">Búsquedas populares:</p>
+              <p className="text-sm text-gray-600 mb-2">
+                Búsquedas populares:
+              </p>
               <div className="flex flex-wrap gap-2">
-                {popularSearches.map((search) => (
-                  <Button key={search} variant="outline" size="sm" onClick={() => handlePopularSearch(search)}>
-                    {search}
+                {popularSearches.map((term) => (
+                  <Button
+                    key={term}
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handlePopularSearch(term)}
+                  >
+                    {term}
                   </Button>
                 ))}
               </div>
@@ -150,49 +180,66 @@ export default function PriceSearch() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-xl font-bold">
-                Resultados para "{searchQuery}" ({results.length} encontrados)
+                Resultados para "{searchQuery}" ({results.length})
               </h3>
-              <Badge variant="secondary">Actualizado hace pocos segundos</Badge>
+              <Badge variant="secondary">
+                Actualizado hace pocos segundos
+              </Badge>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {results.map((result, index) => (
-                <Card key={index} className="hover:shadow-lg transition-shadow">
+              {results.map((item, idx) => (
+                <Card
+                  key={idx}
+                  className="hover:shadow-lg transition-shadow"
+                >
                   <CardContent className="p-4">
                     <div className="flex gap-4">
-                      {result.imageUrl && (
+                      {item.imageUrl && (
                         <div className="flex-shrink-0">
                           <img
-                            src={result.imageUrl || "/placeholder.svg"}
-                            alt={result.title}
+                            src={item.imageUrl}
+                            alt={item.title}
                             className="w-20 h-20 object-cover rounded-lg"
                           />
                         </div>
                       )}
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-semibold text-sm mb-2 line-clamp-2">{result.title}</h4>
+                        <h4 className="font-semibold text-sm mb-2 line-clamp-2">
+                          {item.title}
+                        </h4>
 
                         <div className="flex items-center gap-2 mb-2">
-                          <span className="text-lg font-bold text-green-600">{result.price}</span>
-                          <Badge variant={result.condition === "New" ? "default" : "secondary"}>
-                            {result.condition}
+                          <span className="text-lg font-bold text-green-600">
+                            {item.price}
+                          </span>
+                          <Badge
+                            variant={
+                              item.condition === "New" ? "default" : "secondary"
+                            }
+                          >
+                            {item.condition}
                           </Badge>
                         </div>
 
                         <div className="text-xs text-gray-600 space-y-1">
-                          <p>📦 {result.shipping}</p>
-                          <p>📍 {result.location}</p>
+                          <p>📦 {item.shipping}</p>
+                          <p>📍 {item.location}</p>
                           <div className="flex items-center gap-1">
-                            <span>👤 {result.seller.name}</span>
-                            <span>⭐ {result.seller.rating}%</span>
-                            <span>({result.seller.feedbackCount})</span>
+                            <span>👤 {item.seller.name}</span>
+                            <span>⭐ {item.seller.rating}%</span>
+                            <span>({item.seller.feedbackCount})</span>
                           </div>
                         </div>
 
                         <Separator className="my-3" />
 
                         <Button asChild size="sm" className="w-full">
-                          <Link href={result.url} target="_blank" rel="noopener noreferrer">
+                          <Link
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
                             Ver en eBay
                             <ExternalLink className="ml-2 h-3 w-3" />
                           </Link>
@@ -211,7 +258,8 @@ export default function PriceSearch() {
             <CardContent className="py-12 text-center">
               <Search className="h-12 w-12 text-gray-400 mx-auto mb-4" />
               <p className="text-gray-600">
-                No se encontraron resultados para "{searchQuery}". Intenta con términos más específicos.
+                No se encontraron resultados para "{searchQuery}". Intenta con
+                términos más específicos.
               </p>
             </CardContent>
           </Card>
@@ -226,8 +274,8 @@ export default function PriceSearch() {
               <div>
                 <h4 className="font-semibold mb-3">Términos Efectivos:</h4>
                 <ul className="space-y-2 text-sm">
-                  <li>• Usa el modelo exacto: "RTX 4070" en lugar de "tarjeta gráfica"</li>
-                  <li>• Incluye la marca: "ASUS RTX 4070" o "MSI RTX 4070"</li>
+                  <li>• Usa el modelo exacto: "RTX 4070"</li>
+                  <li>• Incluye la marca: "ASUS RTX 4070"</li>
                   <li>• Especifica capacidad: "Samsung 980 PRO 1TB"</li>
                   <li>• Agrega "gaming" para componentes específicos</li>
                 </ul>
@@ -235,7 +283,6 @@ export default function PriceSearch() {
               <div>
                 <h4 className="font-semibold mb-3">Filtros Útiles:</h4>
                 <ul className="space-y-2 text-sm text-gray-600">
-                  <li>• Los resultados muestran condición (Nuevo/Usado)</li>
                   <li>• Revisa la reputación del vendedor</li>
                   <li>• Considera los costos de envío</li>
                   <li>• Verifica la ubicación para tiempos de entrega</li>
@@ -246,5 +293,5 @@ export default function PriceSearch() {
         </Card>
       </div>
     </div>
-  )
+  );
 }

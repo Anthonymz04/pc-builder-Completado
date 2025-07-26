@@ -108,10 +108,10 @@ es muy poco para lo que se pide si es necesario, osea usa el sentido comun si la
       throw new Error("JSON malformado de DeepSeek")
     }
 
-    // Post-proceso: añadir enlaces eBay
+    // Post-proceso: añadir enlaces Amazon
     buildData.components = buildData.components.map((c: any) => ({
       ...c,
-      ebayLink: `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(c.name)}`,
+      amazonLink: `https://www.amazon.com/s?k=${encodeURIComponent(c.name)}`,
     }))
 
     return NextResponse.json(buildData)

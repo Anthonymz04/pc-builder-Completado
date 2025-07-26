@@ -16,15 +16,16 @@ export async function POST(req: NextRequest) {
 
     const token = await getEbayAccessToken()
 
-    const url = `${baseUrl}?q=${encodeURIComponent(query)}&limit=10`
+    // Incluimos fieldgroups=EXTENDED para obtener ciudad, estado y país
+    const url = `${baseUrl}?q=${encodeURIComponent(query)}&limit=10&fieldgroups=EXTENDED`
 
     const res = await fetch(url, {
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
+        "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",  // marketplace explícito
+        "Accept-Language": "en-US",            // idioma para resultados consistentes
       },
-      // eBay recomienda pasar Accept-Language opcionalmente:
-      // "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
     })
 
     const raw = await res.text()
@@ -36,31 +37,45 @@ export async function POST(req: NextRequest) {
     const data = JSON.parse(raw)
     const items = data.itemSummaries || []
 
-    const results = items.map((it: any) => ({
-      title: it.title,
-      price: it.price ? `$${it.price.value}` : "N/A",
-      condition: it.condition || "Unknown",
-      shipping: it.shippingOptions?.[0]?.shippingCost
-        ? `$${it.shippingOptions[0].shippingCost.value} shipping`
-        : "Free shipping",
-      location: it.itemLocation?.city || "Unknown",
-      url: it.itemWebUrl,
-      imageUrl: it.image?.imageUrl,
-      seller: {
-        name: it.seller?.username || "Unknown",
-        rating: it.seller?.feedbackPercentage ? parseFloat(it.seller.feedbackPercentage) : 0,
-        feedbackCount: it.seller?.feedbackScore ? parseInt(it.seller.feedbackScore) : 0,
-      },
-    }))
+    const results = items.map((it: any) => {
+      // Combina city, stateOrProvince y country si existen
+      const loc = it.itemLocation || {}
+      const locationParts = [
+        loc.city,
+        loc.stateOrProvince,
+        loc.country
+      ].filter(Boolean)
+      const location = locationParts.length
+        ? locationParts.join(", ")
+        : "Unknown"
+
+      return {
+        title: it.title,
+        price: it.price ? `$${it.price.value}` : "N/A",
+        condition: it.condition || "Unknown",
+        shipping: it.shippingOptions?.[0]?.shippingCost
+          ? `$${it.shippingOptions[0].shippingCost.value} shipping`
+          : "Free shipping",
+        location,
+        url: it.itemWebUrl,
+        imageUrl: it.image?.imageUrl,
+        seller: {
+          name: it.seller?.username || "Unknown",
+          rating: it.seller?.feedbackPercentage
+            ? parseFloat(it.seller.feedbackPercentage)
+            : 0,
+          feedbackCount: it.seller?.feedbackScore
+            ? parseInt(it.seller.feedbackScore)
+            : 0,
+        },
+      }
+    })
 
     return NextResponse.json({ results, source: "browse" })
   } catch (e: any) {
     console.error("eBay browse search error:", e)
     return NextResponse.json(
-      {
-        error: e.message,
-        results: [],
-      },
+      { error: e.message, results: [] },
       { status: 500 }
     )
   }
