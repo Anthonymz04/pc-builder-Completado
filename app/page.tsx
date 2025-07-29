@@ -1,4 +1,5 @@
 import Link from "next/link"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Cpu, Zap, CheckCircle, Search, Lightbulb, BookOpen } from "lucide-react"
@@ -11,8 +12,14 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div className="flex items-center">
-              <Cpu className="h-8 w-8 text-blue-600 mr-3" />
-              <h1 className="text-2xl font-bold text-gray-900">PC-Builder-Pro</h1>
+              <Image
+                src="/pcbuilderlogo.png"
+                alt="Byte-Builder logo"
+                width={70}
+                height={70}
+                className="mr-3"
+              />
+              <h1 className="text-2xl font-bold text-gray-900">Byte-Builder</h1>
             </div>
             <nav className="hidden md:flex space-x-8">
               <Link href="/bottleneck" className="text-gray-600 hover:text-blue-600">
@@ -150,8 +157,14 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <div className="flex items-center justify-center mb-4">
-              <Cpu className="h-8 w-8 text-blue-400 mr-3" />
-              <h3 className="text-2xl font-bold">PC Builder Pro</h3>
+              <Image
+                src="/pcbuilderlogo.png"
+                alt="Byte-Builder logo"
+                width={70}
+                height={70}
+                className="mr-3"
+              />
+              <h3 className="text-2xl font-bold">Byte-Builder</h3>
             </div>
             <p className="text-gray-400 mb-8">La herramienta definitiva para construir tu PC gamer ideal</p>
             <div className="flex flex-wrap justify-center gap-6">
