@@ -1,3 +1,5 @@
+// app/assistant/page.tsx
+
 "use client";
 
 import { useState } from "react";
@@ -100,7 +102,20 @@ export default function AIAssistant() {
         );
       }
 
-      setGeneratedBuild(data);
+      // Recalcular totalPrice en base a los componentes reales:
+      const comps: BuildComponent[] = data.components.map((c: any) => ({
+        ...c,
+        price: Number(c.price),
+      }));
+      const sum = comps.reduce((acc, c) => acc + c.price, 0);
+      const build: GeneratedBuild = {
+        totalPrice: sum,
+        components: comps,
+        explanation: data.explanation,
+        performanceNotes: data.performanceNotes,
+      };
+      setGeneratedBuild(build);
+
     } catch (err: any) {
       console.error("handleGenerateBuild fallo:", err);
       setError(
@@ -121,7 +136,7 @@ export default function AIAssistant() {
     doc.setFontSize(12);
     y += 30;
     doc.text(
-      `Presupuesto: $${generatedBuild.totalPrice.toLocaleString()}`,
+      `Presupuesto total: $${generatedBuild.totalPrice.toLocaleString()}`,
       40,
       y
     );
@@ -130,7 +145,7 @@ export default function AIAssistant() {
     generatedBuild.components.forEach((comp, idx) => {
       doc.text(`${idx + 1}. ${comp.type}: ${comp.name}`, 40, y);
       y += 16;
-      doc.text(`   Precio: $${comp.price}`, 60, y);
+      doc.text(`   Precio: $${comp.price.toLocaleString()}`, 60, y);
       y += 16;
       doc.text(`   Razón: ${comp.reason}`, 60, y);
       y += 16;
@@ -184,7 +199,6 @@ export default function AIAssistant() {
           </Button>
         </div>
 
-        {/* Título */}
         <Card className="mb-8">
           <CardHeader className="text-center">
             <CardTitle className="text-3xl font-bold flex items-center justify-center gap-3">
@@ -293,41 +307,39 @@ export default function AIAssistant() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-3">
-                  {generatedBuild.components.map((component, index) => (
-                    <div key={index} className="border rounded-lg p-3">
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          {getComponentIcon(component.type)}
-                          <span className="font-semibold">
-                            {component.type}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-green-600">
-                            ${component.price}
-                          </span>
-                          {component.amazonLink && (
-                            <Button asChild size="sm" variant="outline">
-                              <Link
-                                href={component.amazonLink}
-                                target="_blank"
-                              >
-                                <ExternalLink className="h-3 w-3" />
-                              </Link>
-                            </Button>
-                          )}
-                        </div>
+                {generatedBuild.components.map((component, index) => (
+                  <div key={index} className="border rounded-lg p-3">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        {getComponentIcon(component.type)}
+                        <span className="font-semibold">
+                          {component.type}
+                        </span>
                       </div>
-                      <p className="font-medium text-sm mb-1">
-                        {component.name}
-                      </p>
-                      <p className="text-xs text-gray-600">
-                        {component.reason}
-                      </p>
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-green-600">
+                          ${component.price.toLocaleString()}
+                        </span>
+                        {component.amazonLink && (
+                          <Button asChild size="sm" variant="outline">
+                            <Link
+                              href={component.amazonLink}
+                              target="_blank"
+                            >
+                              <ExternalLink className="h-3 w-3" />
+                            </Link>
+                          </Button>
+                        )}
+                      </div>
                     </div>
-                  ))}
-                </div>
+                    <p className="font-medium text-sm mb-1">
+                      {component.name}
+                    </p>
+                    <p className="text-xs text-gray-600">
+                      {component.reason}
+                    </p>
+                  </div>
+                ))}
 
                 <Button
                   onClick={handleDownloadPdf}
