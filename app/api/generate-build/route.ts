@@ -50,7 +50,7 @@ Responde SOLO con un JSON válido con esta estructura EXACTA (sin comentarios, s
     { "type": "Case",       "name": "nombre del componente", "price": precio_en_numero, "reason": "explicación breve" }
   ],
   "explanation": "explicación general de la build en 2 oraciones",
-  "performanceNotes": "notas sobre el rendimiento esperado en 2 oraciones"
+  "performanceNotes": "notas sobre el rendimiento esperado en 2 oraciones (dame tambien el porcentaje de cuello de botella)"
 }
 
 REGLAS:
@@ -108,7 +108,7 @@ es muy poco para lo que se pide si es necesario, osea usa el sentido comun si la
       throw new Error("JSON malformado de DeepSeek")
     }
 
-    // Post-proceso: añadir enlaces Amazon
+    // Post-proceso: añadir enlaces eBay
     buildData.components = buildData.components.map((c: any) => ({
       ...c,
       amazonLink: `https://www.amazon.com/s?k=${encodeURIComponent(c.name)}`,

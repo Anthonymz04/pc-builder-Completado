@@ -340,11 +340,28 @@ export default function AIAssistant() {
                     </p>
                   </div>
                 ))}
+{generatedBuild.explanation && (
+  <div className="mt-6">
+    <h3 className="text-lg font-semibold mb-2">Explicación de la Build</h3>
+    <p className="text-sm text-gray-700 whitespace-pre-line">
+      {generatedBuild.explanation}
+    </p>
+  </div>
+)}
 
+{generatedBuild.performanceNotes && (
+  <div className="mt-4">
+    <h3 className="text-lg font-semibold mb-2">Notas de Rendimiento</h3>
+    <p className="text-sm text-gray-700 whitespace-pre-line">
+      {generatedBuild.performanceNotes}
+    </p>
+  </div>
+)}
                 <Button
                   onClick={handleDownloadPdf}
                   className="mt-4 w-full"
                 >
+                
                   <Printer className="mr-2 h-4 w-4" />
                   Descargar PDF
                 </Button>
