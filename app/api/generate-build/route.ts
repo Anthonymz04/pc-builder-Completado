@@ -54,6 +54,7 @@ Responde SOLO con un JSON válido con esta estructura EXACTA (sin comentarios, s
 }
 
 REGLAS:
+- Necesito que solo trabajes con informacion de computadoras, si te preguntan algo que no tiene nada que ver en el tema, no muestres nada en componentes y en la explicacion dile que solo trabajas para armar una computadora
 - EXACTAMENTE 7 objetos en "components" y en ese orden.
 - siempre trata de llegar al presupuesto estimado que se te ha pedido.
 - Empieza con "{" y termina con "}" (ningún texto antes o después).
