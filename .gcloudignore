@@ -1,7 +1,7 @@
 # .gcloudignore
 node_modules/
 .next/
-.env.local
+
 .git/
 .idea/
 .vscode/
