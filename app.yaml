@@ -2,26 +2,19 @@
 runtime: nodejs20
 env: standard
 
-instance_class: F1  # opcional, escala mínima
+instance_class: F1
 
-# Variables de entorno (puedes extraerlas de Secret Manager
-# o copiarlas aquí para pruebas)
 env_variables:
+  # Para el cliente
   NEXT_PUBLIC_SUPABASE_URL:   ${NEXT_PUBLIC_SUPABASE_URL}
   NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+
+  # Para el servidor (createRouteHandlerClient)
+  SUPABASE_URL:   ${NEXT_PUBLIC_SUPABASE_URL}
+  SUPABASE_KEY:   ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+
   EBAY_CLIENT_ID:            ${EBAY_CLIENT_ID}
   EBAY_CLIENT_SECRET:        ${EBAY_CLIENT_SECRET}
   EBAY_ENV:                  ${EBAY_ENV}
   DEEPSEEK_API_KEY:          ${DEEPSEEK_API_KEY}
   DEEPSEEK_MODEL:            ${DEEPSEEK_MODEL}
-
-# App Engine detecta tu package.json y ejecuta:
-#  1) npm install
-#  2) npm run build
-#  3) npm start
-#
-# Asegúrate en package.json de tener:
-#   "scripts": {
-#     "build": "next build",
-#     "start": "next start -p $PORT"
-#   }
