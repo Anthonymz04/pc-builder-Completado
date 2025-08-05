@@ -104,6 +104,27 @@ INSERT INTO cpu_coolers (name, brand, type, socket_compatibility, height, radiat
 ('Scythe Fuma 2', 'Scythe', 'Air', '{"LGA1700","AM4"}', 155, NULL, 250, 59),
 ('EK-AIO 240 D-RGB', 'EK Water Blocks', 'AIO', '{"LGA1700","AM4","AM5"}', NULL, 240, 250, 129);
 
+
+-- Insertar nuevas Motherboards B650 y X670
+INSERT INTO motherboards (
+    name,
+    brand,
+    socket,
+    chipset,
+    form_factor,
+    ram_type,
+    max_ram,
+    ram_slots,
+    pcie_slots,
+    m2_slots,
+    sata_ports,
+    price
+) VALUES
+('ASUS ROG STRIX B650-E', 'ASUS', 'AM5', 'B650', 'ATX', 'DDR5', 128, 4, 3, 4, 6, 249),
+('MSI MPG X670E',       'MSI',  'AM5', 'X670', 'ATX', 'DDR5', 128, 4, 4, 4, 6, 329);
+
+
+
 -- Insertar algunas compatibilidades automáticas
 INSERT INTO cpu_motherboard_compatibility (cpu_id, motherboard_id, is_compatible, notes)
 SELECT c.id, m.id, true, 'Compatible'
@@ -125,6 +146,8 @@ SELECT g.id, c.id,
             ELSE 'Incompatible - GPU too long by ' || (g.length - c.max_gpu_length) || 'mm'
        END
 FROM gpus g, cases c;
+
+
 
 -- Insertar una build de ejemplo
 INSERT INTO saved_builds (build_name, cpu_id, motherboard_id, ram_id, gpu_id, storage_id, psu_id, case_id, cooler_id, total_price, use_case, notes)

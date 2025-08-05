@@ -271,14 +271,7 @@ export default function Recommendations() {
                     </div>
                   </div>
 
-                  <div className="flex gap-2">
-                    <Button asChild variant="outline" className="flex-1 bg-transparent">
-                      <Link href="/assistant">Generar con IA</Link>
-                    </Button>
-                    <Button asChild className="flex-1">
-                      <Link href="/compatibility">Verificar</Link>
-                    </Button>
-                  </div>
+
                 </CardContent>
               </Card>
             ))}
