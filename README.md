@@ -64,11 +64,12 @@ Edita `.env.local` con tus credenciales:
 NEXT_PUBLIC_SUPABASE_URL=tu_url_de_supabase
 NEXT_PUBLIC_SUPABASE_ANON_KEY=tu_clave_anonima_de_supabase
 
-# OpenAI
-OPENAI_API_KEY=tu_clave_de_openai
+# Deepseek
+DEEPSEEK_API_KEY=tu_clave_de_deepseek
 
 # eBay API
-EBAY_APP_ID=tu_app_id_de_ebay
+EBAY_CLIENT_ID=tu_app_id_de_ebay
+EBAY_CLIENT_SECRET=tu_secret_de_ebay
 \`\`\`
 
 4. **Configura la base de datos**
@@ -102,7 +103,7 @@ La aplicación estará disponible en `http://localhost:3000`
 
 ## 📁 Estructura del Proyecto
 
-\`\`\`
+
 pc-builder-app/
 ├── app/                          # App Router de Next.js
 │   ├── api/                      # API Routes
@@ -120,7 +121,7 @@ pc-builder-app/
 ├── utils/supabase/               # Configuración de Supabase
 ├── scripts/                      # Scripts SQL para la base de datos
 └── README.md
-\`\`\`
+
 
 ## 🎯 Funcionalidades Detalladas
 
