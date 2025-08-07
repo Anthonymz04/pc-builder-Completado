@@ -104,23 +104,23 @@ La aplicación estará disponible en `http://localhost:3000`
 ## 📁 Estructura del Proyecto
 
 
-pc-builder-app/
-├── app/                          # App Router de Next.js
-│   ├── api/                      # API Routes
-│   │   ├── generate-build/       # Generación de builds con IA
-│   │   ├── check-compatibility/  # Verificación de compatibilidad
-│   │   └── ebay-search/          # Búsqueda en eBay
-│   ├── bottleneck/               # Calculadora de cuello de botella
-│   ├── assistant/                # Asistente IA
-│   ├── compatibility/            # Verificador de compatibilidad
-│   ├── prices/                   # Búsqueda de precios
-│   ├── recommendations/          # Recomendaciones personalizadas
-│   ├── guide/                    # Guía de ensamblaje
-│   └── page.tsx                  # Página principal
-├── components/ui/                # Componentes de shadcn/ui
-├── utils/supabase/               # Configuración de Supabase
-├── scripts/                      # Scripts SQL para la base de datos
-└── README.md
+##pc-builder-app/
+#├── app/                          # App Router de Next.js
+#│   ├── api/                      # API Routes
+#│   │   ├── generate-build/       # Generación de builds con IA
+#│   │   ├── check-compatibility/  # Verificación de compatibilidad
+#│   │   └── ebay-search/          # Búsqueda en eBay
+#│   ├── bottleneck/               # Calculadora de cuello de botella
+#│   ├── assistant/                # Asistente IA
+#│   ├── compatibility/            # Verificador de compatibilidad
+#│   ├── prices/                   # Búsqueda de precios
+#│   ├── recommendations/          # Recomendaciones personalizadas
+#│   ├── guide/                    # Guía de ensamblaje
+#│   └── page.tsx                  # Página principal
+#├── components/ui/                # Componentes de shadcn/ui
+#├── utils/supabase/               # Configuración de Supabase
+#├── scripts/                      # Scripts SQL para la base de datos
+#└── README.md
 
 
 ## 🎯 Funcionalidades Detalladas
